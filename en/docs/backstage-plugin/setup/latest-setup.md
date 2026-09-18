@@ -11,7 +11,7 @@ backend.add(import('@wso2/backstage-plugin-catalog-backend-module-wso2-api-platf
 backend.add(import('@wso2/backstage-plugin-wso2-api-platform-backend'));
 ```
 
-Add the following layout configuration to your app-config.yaml to properly route and display the WSO2 API Manager entity pages and cards. This ensures that only relevant tabs are shown when viewing WSO2 APIs.
+Add the following layout configuration to your app-config.yaml to properly route and display the WSO2 API Platform entity pages and cards. This ensures that only relevant tabs are shown when viewing WSO2 APIs.
 
 ```yaml
 app:
@@ -25,6 +25,9 @@ app:
     - entity-content:wso2-api-platform/wso2-overview:
         config:
           group: wso2-overview
+    - entity-content:wso2-api-platform/wso2-service-definition:
+        config:
+          group: wso2-service-definition
     - entity-content:wso2-api-platform/wso2-definition:
         config:
           group: wso2-definition
@@ -47,6 +50,7 @@ app:
         config:
           filter: not:kind:api
     - entity-card:catalog/about
+    - entity-header:wso2-api-platform/wso2-header
 ```
 
 ## What Happens After Setup

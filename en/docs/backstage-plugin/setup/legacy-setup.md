@@ -2,18 +2,18 @@
 
 Make sure you have completed the [Installation and Configuration](./installation-and-configuration.md) steps before proceeding here.
 
-If your Backstage application is still using the legacy backend or frontend systems, follow these instructions to configure the WSO2 API Manager plugins.
+If your Backstage application is still using the legacy backend or frontend systems, follow these instructions to configure the WSO2 API Platform plugins.
 
 ## Legacy Backend
 
 **1. Update packages/backend/src/index.ts**
 
 ```typescript
-import wso2ApiManager from './plugins/wso2-api-manager';
+import wso2ApiPlatform from './plugins/wso2-api-platform';
 
-const wso2ApiManagerEnv = useHotMemoize(module, () => createEnv('wso2-api-manager'));
+const wso2ApiPlatformEnv = useHotMemoize(module, () => createEnv('wso2-api-platform'));
 
-apiRouter.use('/wso2-api-manager', await wso2ApiManager(wso2ApiManagerEnv));
+apiRouter.use('/wso2-api-platform', await wso2ApiPlatform(wso2ApiPlatformEnv));
 
 export default async function createPlugin(
   env: PluginEnvironment,
@@ -31,7 +31,7 @@ export default async function createPlugin(
 **2. Update packages/backend/src/plugins/catalog.ts**
 
 ```typescript
-import { Wso2ApiEntityProvider } from '@wso2/backstage-plugin-catalog-backend-module-wso2-apim';
+import { Wso2ApiEntityProvider } from '@wso2/backstage-plugin-catalog-backend-module-wso2-api-platform';
 import { readTaskScheduleDefinitionFromConfig } from '@backstage/backend-tasks';
 
 // ... other code
@@ -44,7 +44,7 @@ builder.addEntityProvider(provider);
 
 env.scheduler.createScheduledTaskRunner(
   readTaskScheduleDefinitionFromConfig(
-    env.config.getConfig('catalog.providers.wso2Apim.schedule'),
+    env.config.getConfig('catalog.providers.wso2ApiPlatform.schedule'),
   ),
 ).run({
   id: provider.getProviderName(),
@@ -52,7 +52,7 @@ env.scheduler.createScheduledTaskRunner(
 });
 ```
 
-**3. Create packages/backend/src/plugins/wso2-api-manager.ts**
+**3. Create packages/backend/src/plugins/wso2-api-platform.ts**
 
 ```typescript
 import { CatalogClient } from '@backstage/catalog-client';
@@ -63,7 +63,7 @@ import { PluginEnvironment } from '../types';
 // The installed WSO2 backend package exposes a new-backend feature publicly.
 // This app still uses the legacy backend, so we bridge to its compiled router.
 const { createRouter } =
-  require('@wso2/backstage-plugin-wso2-api-manager-backend/dist/service/router.cjs.js') as {
+  require('@wso2/backstage-plugin-wso2-api-platform-backend/dist/service/router.cjs.js') as {
     createRouter(options: {
       auth: unknown;
       catalog: unknown;
@@ -115,35 +115,35 @@ import {
   fetchApiRef,
 } from '@backstage/core-plugin-api';
 import {
-  Wso2ApiManagerClient,
-  wso2ApiManagerApiRef,
-} from '@wso2/backstage-plugin-wso2-api-manager';
+  Wso2ApiPlatformClient,
+  wso2ApiPlatformApiRef,
+} from '@wso2/backstage-plugin-wso2-api-platform';
 
 export const apis: AnyApiFactory[] = [
   // ... other APIs
   createApiFactory({
-    api: wso2ApiManagerApiRef,
+    api: wso2ApiPlatformApiRef,
     deps: { discoveryApi: discoveryApiRef, fetchApi: fetchApiRef },
     factory: ({ discoveryApi, fetchApi }) =>
-      new Wso2ApiManagerClient({ discoveryApi, fetchApi }),
+      new Wso2ApiPlatformClient({ discoveryApi, fetchApi }),
   }),
 ];
 ```
 
-**2. Add the WSO2 API Manager Route**
+**2. Add the WSO2 API Platform Route**
 
 In packages/app/src/App.tsx:
 
 ```tsx
 import {
-  Wso2ApiManagerPage,
-} from '@wso2/backstage-plugin-wso2-api-manager';
+  Wso2ApiPlatformPage,
+} from '@wso2/backstage-plugin-wso2-api-platform';
 
 // ...
 const routes = (
   <FlatRoutes>
     {/* ... other routes */}
-    <Route path="/wso2-api-manager" element={<Wso2ApiManagerPage />} />
+    <Route path="/wso2-api-platform" element={<Wso2ApiPlatformPage />} />
   </FlatRoutes>
 );
 ```
@@ -162,8 +162,8 @@ export const Root = ({ children }: PropsWithChildren<{}>) => (
       {/* ... other items */}
       <SidebarItem
         icon={CloudIcon}
-        to="wso2-api-manager"
-        text="WSO2 API Manager"
+        to="wso2-api-platform"
+        text="WSO2 API Platform"
       />
     </Sidebar>
     {children}
@@ -179,25 +179,20 @@ Import the necessary WSO2 components:
 
 ```tsx
 import {
-  EntityWso2AboutCard,
   EntityWso2ApiDefinitionCard,
-  EntityWso2ApiDocumentsCard,
-  EntityWso2ApiOverviewCard,
-  EntityWso2ApiProductResourcesCard,
-  EntityWso2McpToolsCard,
+  EntityWso2DocumentsCard,
+  EntityWso2McpToolsTab,
+  EntityWso2OverviewTab,
+  isApiProductEntity,
   isMcpEntity,
   isWso2Api,
-} from '@wso2/backstage-plugin-wso2-api-manager';
+} from '@wso2/backstage-plugin-wso2-api-platform';
 ```
 
-Define the helper functions:
+Define the helper function:
 
 ```tsx
 const isNotWso2Api = (entity: Entity) => !isWso2Api(entity);
-
-const isWso2ApiProduct = (entity: Entity) =>
-  entity.kind.toLowerCase() === 'api' &&
-  entity.metadata.annotations?.['wso2.com/is-api-product'] === 'true';
 ```
 
 Modify the existing apiPage layouts to use if={isNotWso2Api} for existing routes and add the WSO2-specific layouts:
@@ -217,20 +212,12 @@ const apiPage = (
     <EntityLayout.Route path="/" title="Overview" if={isWso2Api}>
       <Grid container spacing={3}>
         <Grid item xs={12}>
-          <EntityWso2AboutCard />
-        </Grid>
-        <Grid item xs={12}>
-          <EntityWso2ApiOverviewCard />
+          <EntityWso2OverviewTab />
         </Grid>
         <EntitySwitch>
           <EntitySwitch.Case if={isMcpEntity}>
             <Grid item xs={12}>
-              <EntityWso2McpToolsCard />
-            </Grid>
-          </EntitySwitch.Case>
-          <EntitySwitch.Case if={isWso2ApiProduct}>
-            <Grid item xs={12}>
-              <EntityWso2ApiProductResourcesCard />
+              <EntityWso2McpToolsTab />
             </Grid>
           </EntitySwitch.Case>
         </EntitySwitch>
@@ -248,10 +235,19 @@ const apiPage = (
     <EntityLayout.Route path="/docs" title="Docs" if={isWso2Api}>
       <Grid container spacing={3}>
         <Grid item xs={12}>
-          <EntityWso2ApiDocumentsCard />
+          <EntityWso2DocumentsCard />
         </Grid>
       </Grid>
     </EntityLayout.Route>
   </EntityLayout>
 );
 ```
+
+`EntityWso2ApiDefinitionCard` is a back-compat alias for `EntityWso2ApiDefinitionTab` — both names work.
+
+!!! note "API Product resource views are not available on the legacy frontend in this release"
+    The dedicated API Product resources component has been removed from the package's public exports. `isApiProductEntity` is still exported if you want to branch on API Products yourself, but there is currently no drop-in card for their resources outside the New Frontend System.
+
+## Gateway API features on the legacy frontend
+
+[Documents](../gateway-apis/documents.md), [API definitions](../gateway-apis/api-definitions.md), and [publishing to the API Portal](../gateway-apis/publish-to-api-portal.md) for gateway-discovered APIs all render inside the same `EntityWso2DocumentsCard` and `EntityWso2ApiDefinitionCard`/`EntityWso2OverviewTab` components used above — they are not part of the New Frontend System's extension mechanism. If you're wiring entity pages manually as shown here, these features work exactly as documented, with no extra setup.

@@ -9,17 +9,17 @@ If you haven't set up Backstage yet, start with the [Backstage Getting Started g
 Before installing the WSO2 Backstage plugins, ensure your environment meets these requirements:
 
 - A running [Backstage](https://backstage.io) application.
-- A running WSO2 API Manager instance (4.x or later recommended).
+- A running WSO2 API Platform instance (4.x or later recommended), and/or one or more self-hosted or OpenChoreo gateways.
 - Node.js 20 or later (Node.js 24 LTS recommended).
 
 ## Plugin Packages
 
 The WSO2 integration consists of three packages that work together. You need all three for the full experience:
 
-| Package                                                           | Purpose                                                             |
-| -------------------------------------------------------------------| ---------------------------------------------------------------------|
-| `@wso2/backstage-plugin-wso2-api-platform`                        | Frontend UI — the main page and entity cards                        |
-| `@wso2/backstage-plugin-wso2-api-platform-backend`                | Backend plugin — API proxying and runtime operations                |
+| Package | Purpose |
+| --- | --- |
+| `@wso2/backstage-plugin-wso2-api-platform` | Frontend UI — the main page and entity cards |
+| `@wso2/backstage-plugin-wso2-api-platform-backend` | Backend plugin — API proxying, runtime operations, and gateway API storage |
 | `@wso2/backstage-plugin-catalog-backend-module-wso2-api-platform` | Catalog module — automatic discovery and ingestion of WSO2 entities |
 
 ## Installation
@@ -33,7 +33,6 @@ yarn workspace app add @wso2/backstage-plugin-wso2-api-platform
 # Backend plugin and catalog module — add to your backend package
 yarn workspace backend add @wso2/backstage-plugin-wso2-api-platform-backend @wso2/backstage-plugin-catalog-backend-module-wso2-api-platform
 ```
-
 
 ## Verifying the Installation
 
@@ -54,7 +53,7 @@ First, add the following configuration under `catalog.providers`:
 catalog:
   providers:
     wso2ApiPlatform:
-      # TODO: Update the base URL for the WSO2 APIM Entity Provider
+      # TODO: Update the base URL for the WSO2 API Platform Entity Provider
       baseUrl: ${WSO2_BASE_URL}
       namespace: wso2
       username: ${WSO2_APIM_USERNAME}
@@ -73,9 +72,9 @@ Next, put this below everything in the config, as an independent configuration b
 ```yaml
 wso2ApiPlatform:
   enabled: true
-  # Maximum time (in seconds) the Backstage plugin will wait for a response when making an HTTP request to the WSO2 API Manager instance before aborting the request. Default is 30.
+  # Maximum time (in seconds) the Backstage plugin will wait for a response when making an HTTP request to the WSO2 API Platform instance before aborting the request. Default is 30.
   requestTimeoutSeconds: 30
-  # TODO: Update the base URL of your WSO2 API Manager instance
+  # TODO: Update the base URL of your WSO2 API Platform instance
   baseUrl: ${WSO2_BASE_URL}
   publisherBasePath: ${WSO2_PUBLISHER_BASE_PATH}
   developerBasePath: ${WSO2_DEVPORTAL_BASE_PATH}
@@ -83,7 +82,7 @@ wso2ApiPlatform:
   tls:
     rejectUnauthorized: ${WSO2_TLS_REJECT_UNAUTHORIZED}
   auth:
-    # TODO: Update with your WSO2 APIM application credentials
+    # TODO: Update with your WSO2 API Platform application credentials
     clientId: ${WSO2_CLIENT_ID}
     clientSecret: ${WSO2_CLIENT_SECRET}
     # TODO: Update the token URL and grant type if necessary
@@ -104,19 +103,46 @@ wso2ApiPlatform:
     grantType: client_credentials
   catalogSyncTimeoutSeconds: 60
 
+  # Document and definition storage for gateway-discovered APIs.
+  # On by default — see Storage and Database for details.
+  storage:
+    enabled: true
+    documents:
+      maxFileSizeMb: 10
+      maxInlineSizeKb: 512
+      allowedExtensions:
+        [pdf, txt, doc, docx, xls, xlsx, odt, ods, json, yaml, yml, md, png, jpg, jpeg, svg]
+    binary:
+      backend: database
+    definitions:
+      maxSizeKb: 1024
+
+  # Optional: publishing gateway APIs to the WSO2 API Portal.
+  # See Publishing to the API Portal for the full workflow.
+  apiPortal:
+    enabled: false
+    baseUrl: ${WSO2_API_PORTAL_BASE_URL}
+    basePath: /api-portal/api/v0.9
+    auth:
+      mode: platform-login
+    defaults:
+      status: PUBLISHED
+      agentVisibility: VISIBLE
+      labels: [default] # must already exist in the org
+      subscriptionPlans: [] # must already exist in the org
+
 wso2ApiPlatformGateway:
   enabled: true
   gateways:
     - name: Self-Hosted-1
       environmentType: Development
-      urls:
+      runtimeUrls:
         - ${WSO2_GATEWAY_SELF_HOSTED_URL}
-      discoveryUrl: ${WSO2_GATEWAY_SELF_HOSTED_DISCOVERY_URL}
-      discoveryUsername: ${WSO2_GATEWAY_DISCOVERY_USERNAME}
-      discoveryPassword: ${WSO2_GATEWAY_DISCOVERY_PASSWORD}
-      description: 'Gateways in wso2 API platform environment (config_dump discovery)'
+      managementApiUrl: ${WSO2_GATEWAY_MANAGEMENT_API_URL}
+      managementApiUsername: ${WSO2_GATEWAY_MANAGEMENT_API_USERNAME}
+      managementApiPassword: ${WSO2_GATEWAY_MANAGEMENT_API_PASSWORD}
+      description: 'Gateways in the WSO2 API Platform environment (config_dump discovery)'
 ```
-
 
 ## Next Steps
 
@@ -125,5 +151,7 @@ Now that you have installed the plugins and updated your configuration, choose t
 - **[Latest Backstage Setup](./latest-setup.md)**: If you are using the latest Backstage backend and frontend systems.
 - **[Legacy Backstage Setup](./legacy-setup.md)**: If your application is still using the legacy backend or frontend systems.
 - **[OpenChoreo Setup](./openchoreo-setup.md)**: If you are deploying your Backstage instance on the OpenChoreo platform.
+
+If you enabled gateway discovery, continue to [Storage and Database](./storage-and-database.md) to review what backs document and definition attachments, then [Working with Gateway APIs](../gateway-apis/overview.md) to start using them.
 
 Once you have configured the setup, you can see our [tutorials](./tutorials.md) to get hands-on experience using the plugin features.

@@ -10,7 +10,7 @@ Imagine you are a developer working on a new application that needs to display a
 
 First, you need to locate the PizzaShackAPI in your Backstage catalog.
 
-1. Navigate to the **WSO2 API Manager** page from your Backstage sidebar.
+1. Navigate to the **WSO2 API Platform** page from your Backstage sidebar.
 2. The page displays a global view of all APIs, API Products, MCP Servers, and Services ingested from the WSO2 API Platform.
 3. Use the **search bar** or use the **Select Type** and **Select Gateways** dropdowns to find the PizzaShackAPI.
 
@@ -72,3 +72,29 @@ For native APIs that meet the required conditions (like the PizzaShackAPI, which
 
 
 You have successfully discovered an API, explored its metadata, managed credentials, and invoked it-all without ever leaving your Backstage developer portal!
+
+## Enriching and Publishing a Gateway API
+
+The previous scenario covered an on-prem API. Gateway-discovered APIs — from a self-hosted or OpenChoreo gateway — start out with metadata only, since a gateway has no document store or full API definition of its own. This scenario walks through filling that gap and publishing the result to the WSO2 API Portal. It assumes [storage](./storage-and-database.md) and, for the last step, `apiPortal.enabled` are configured as described in [Working with Gateway APIs](../gateway-apis/overview.md).
+
+### Step 1 - Find a Gateway-Discovered API
+
+From the **WSO2 API Platform** page, use the **Select Gateways** dropdown to filter down to APIs discovered from your registered gateway, then open one.
+
+### Step 2 - Attach a Definition
+
+Go to the **Definition** tab and attach an API definition file. If what you upload doesn't quite match what the gateway reports for this API, the plugin shows you the differences and asks you to confirm before saving — see [Attaching an API Definition](../gateway-apis/api-definitions.md) for what this check does and doesn't do. Confirming stores the definition either way.
+
+### Step 3 - Attach a Document
+
+Go to the **Docs** tab and add a markdown document — gateway APIs accept markdown only. See [Attaching Documents](../gateway-apis/documents.md).
+
+### Step 4 - Try It Out
+
+With a definition attached, the **Try Out** tab now renders a working Swagger UI console for the API. Add any custom headers your gateway expects using the headers editor, then invoke an operation as you would for any other API.
+
+### Step 5 - Publish to the API Portal
+
+From the **Overview** tab, open **Publish to API Portal**. Enter your Platform API access token, confirm the display name and endpoints, and publish. See [Publishing to the API Portal](../gateway-apis/publish-to-api-portal.md) for what gets sent and the prerequisites. Once published, open the WSO2 API Portal to verify the API, its definition, and its document are all visible there.
+
+You've now taken a gateway-discovered API from metadata-only to fully documented, testable, and published — all without the plugin ever writing anything back to the gateway itself.

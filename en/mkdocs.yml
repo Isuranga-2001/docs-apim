@@ -681,10 +681,17 @@ nav:
             - Overview: backstage-plugin/overview.md
             - Getting Started:
                 - Installation & Prerequisites: backstage-plugin/setup/installation-and-configuration.md
+                - Storage and Database: backstage-plugin/setup/storage-and-database.md
                 - Configure for Your Backstage System:
                     - New Backend System: backstage-plugin/setup/latest-setup.md
                     - Legacy Backend & Frontend System: backstage-plugin/setup/legacy-setup.md
                 - Deploying on OpenChoreo: backstage-plugin/setup/openchoreo-setup.md
+                - Tutorials: backstage-plugin/setup/tutorials.md
+            - Working with Gateway APIs:
+                - Overview: backstage-plugin/gateway-apis/overview.md
+                - Attaching Documents: backstage-plugin/gateway-apis/documents.md
+                - Attaching an API Definition: backstage-plugin/gateway-apis/api-definitions.md
+                - Publishing to the API Portal: backstage-plugin/gateway-apis/publish-to-api-portal.md
             - Troubleshooting: backstage-plugin/troubleshooting.md
             - References: backstage-plugin/references.md
     - Reference:

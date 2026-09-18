@@ -54,3 +54,44 @@ The catalog provider runs on a schedule. If you have done some changes to WSO2 A
 - The API was discovered through WSO2 (not a self hosted gateway or from a third party gateway like AWS etc).
 
 We provide user-friendly notifications and error messages directly from the Try Out panel to help diagnose the issue. However, if these messages are not helpful, you can check the configurations in the WSO2 API Manager directly.
+
+## Definition or Docs actions are missing, or requests return 501
+
+`wso2ApiPlatform.storage.enabled` is `false`. Gateway API document and definition routes return `501` while storage is disabled, and the corresponding tabs fall back to a read-only state. See [Storage and Database](setup/storage-and-database.md).
+
+## Try Out is empty for a gateway API
+
+No API definition has been attached yet. The Try Out console for a gateway API renders from its attached definition — see [Attaching an API Definition](gateway-apis/api-definitions.md).
+
+## I attached a definition but the gateway did not change
+
+This is expected. The plugin never writes to the gateway — an attached definition is stored by the plugin only, and is used for the Definition tab, Try Out, and API Portal publishing. If the artifact deployed on the gateway needs to change, do that through your own deployment flow (an OpenChoreo workflow or otherwise).
+
+## A mismatch warning appeared when attaching a definition
+
+On first attach, the plugin compares what you supply against the API artifact the gateway actually reports and shows you the differences if they don't match. It does not block you — confirming the warning stores the definition as supplied. On a later update, the comparison is against the definition already stored by the plugin, not the gateway. See [Attaching an API Definition](gateway-apis/api-definitions.md).
+
+## Publish to API Portal fails with 503 or 401
+
+- **503** — the API Portal isn't reachable from the backend. Check `apiPortal.baseUrl` and network connectivity.
+- **401** — the Platform API Access Token is missing or expired. Re-enter it in the Publish dialog.
+
+## Published successfully, but labels or subscription plans are missing
+
+Labels and subscription plans are linked by name, not created. Any `labels` or `subscriptionPlans` you publish with must already exist in the org.
+
+## Backstage fails to start with an API Portal auth error
+
+`wso2ApiPlatform.apiPortal.auth.mode` is set to `idp` while `apiPortal.enabled` is `true`. IdP authentication is not implemented in this release — set `auth.mode: platform-login`.
+
+## Document upload rejected
+
+Check the file against `storage.documents.maxFileSizeMb`, `maxInlineSizeKb`, and `allowedExtensions`/`allowedMimeTypes`. Also remember that gateway-discovered APIs accept markdown documents only, regardless of these limits.
+
+## Documents vanished after an OpenChoreo redeploy
+
+Documents are keyed partly by the ID the gateway reports for the API. ID stability across an OpenChoreo `RestApi` redeploy hasn't been verified — if the ID changed, the API's existing documents are still stored, just no longer associated with the API you see now. See [Attaching Documents](gateway-apis/documents.md).
+
+## Attached content is missing after a redeploy or restore
+
+Documents and definitions for gateway APIs live in the plugin's own storage database, not in Backstage's catalog data. If it wasn't included in your backup or restore, everything attached to gateway APIs is gone even though the catalog entities themselves are fine. See the backup guidance in [Storage and Database](setup/storage-and-database.md).
